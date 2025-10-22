@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>School Login Portal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0fff0, #e8f5e8, #d4f1d4);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .login-container {
+            background-color: #fff;
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0px 6px 25px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 400px;
+            border-top: 5px solid #7ec926;
+        }
+
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #7ec926;
+            font-weight: bold;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            background: #f9f9f9;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        select:focus {
+            border-color: #7ec926;
+            box-shadow: 0 0 6px rgba(126, 201, 38, 0.5);
+            outline: none;
+        }
+
+        input[type="submit"] {
+            width: 100%;
+            background-color: #7ec926;
+            color: #fff;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #6bb820;
+            box-shadow: 0 0 8px rgba(126, 201, 38, 0.6);
+        }
+
+        .error {
+            color: #e74c3c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .footer-text {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .footer-text a {
+            color: #7ec926;
+            text-decoration: none;
+        }
+
+        .footer-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* Logo panel */
+        .left-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .left-panel img {
+            width: 200px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 8px;
+        }
+
+        .left-panel img:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- QESBH logo in top-left corner -->
+    <div class="left-panel">
+        <img src="image.png" alt="QESBH Logo" onerror="this.src='https://via.placeholder.com/200x200/7ec926/ffffff?text=QESBH'">
+    </div>
+
+    <!-- Login box -->
+    <div class="login-container">
+        <h2>School Login Portal</h2>
+        
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+        
+        <form method="POST">
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username" placeholder="Enter username" required>
+
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" placeholder="Enter password" required>
+
+            <label for="role">Login as</label>
+            <select name="role" id="role" required>
+                <option value="" disabled selected>Select role</option>
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="principal">Principal</option>
+                <option value="owner">Owner</option>
+            </select>
+
+            <input type="submit" value="Login">
+        </form>
+
+        <p class="footer-text">Need help? <a href="mailto:admin@school.com">Contact Admin</a></p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,131 @@
+{
+  "class_teacher_assignments": {
+    "Coach Sarah Miller": 8,
+    "Ms. Emily Carter": 6,
+    "Mr. Suresh Menon": null,
+    "Ms. Shalini Gupta": null,
+    "Ms. Kavita Joshi": null,
+    "Mr. Deepak Malhotra": null,
+    "Mr. Rajesh Kumar": 7,
+    "Mr. Arvind Iyer": null,
+    "Mr. James Thompson": null,
+    "Ms. Ananya Sharma": null,
+    "Ms. Priya Nair": null,
+    "Ms. Neha Verma": null,
+    "Mr. Imran Khan": null
+  },
+  "subject_teacher_assignments": {
+    "Ms. Emily Carter": {
+      "subject": "Art",
+      "classes": [
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "Mr. Suresh Menon": {
+      "subject": "English",
+      "classes": [
+        6,
+        7
+      ]
+    },
+    "Ms. Shalini Gupta": {
+      "subject": "English",
+      "classes": [
+        8,
+        9
+      ]
+    },
+    "Ms. Kavita Joshi": {
+      "subject": "Hindi",
+      "classes": [
+        6,
+        7
+      ]
+    },
+    "Mr. Deepak Malhotra": {
+      "subject": "Hindi",
+      "classes": [
+        8,
+        9
+      ]
+    },
+    "Mr. Rajesh Kumar": {
+      "subject": "Mathematics",
+      "classes": [
+        6,
+        7
+      ]
+    },
+    "Mr. Arvind Iyer": {
+      "subject": "Mathematics",
+      "classes": [
+        8,
+        9
+      ]
+    },
+    "Mr. James Thompson": {
+      "subject": "Music",
+      "classes": [
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "Ms. Ananya Sharma": {
+      "subject": "Science",
+      "classes": [
+        6,
+        7
+      ]
+    },
+    "Ms. Priya Nair": {
+      "subject": "Science",
+      "classes": [
+        8,
+        9
+      ]
+    },
+    "Ms. Neha Verma": {
+      "subject": "Social Science",
+      "classes": [
+        6,
+        7
+      ]
+    },
+    "Mr. Imran Khan": {
+      "subject": "Social Science",
+      "classes": [
+        8,
+        9
+      ]
+    },
+    "Coach Sarah Miller": {
+      "subject": "Sports",
+      "classes": [
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  },
+  "teacher_name_mapping": {
+    "Emily": "Ms. Emily Carter",
+    "Suresh": "Mr. Suresh Menon",
+    "Shalini": "Ms. Shalini Gupta",
+    "Kavita": "Ms. Kavita Joshi",
+    "Deepak": "Mr. Deepak Malhotra",
+    "Rajesh": "Mr. Rajesh Kumar",
+    "Arvind": "Mr. Arvind Iyer",
+    "James": "Mr. James Thompson",
+    "Ananya": "Ms. Ananya Sharma",
+    "Priya": "Ms. Priya Nair",
+    "Neha": "Ms. Neha Verma",
+    "Imran": "Mr. Imran Khan",
+    "Sarah": "Coach Sarah Miller"
+  }
+}

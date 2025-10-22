@@ -1,0 +1,2876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher Dashboard - {{username}}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0fff0 0%, #e8f5e8 50%, #d4f1d4 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(126, 201, 38, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(107, 184, 32, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(126, 201, 38, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        header {
+            background: linear-gradient(135deg, #7ec926 0%, #6bb820 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(126, 201, 38, 0.2);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* QESBH Logo */
+        .qesbh-logo {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            z-index: 1000;
+        }
+
+        .qesbh-logo img {
+            width: 200px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 8px;
+        }
+
+        .qesbh-logo img:hover {
+            transform: scale(1.05);
+        }
+
+        /* Teacher Info Header */
+        .teacher-info {
+            text-align: center;
+            flex: 1;
+        }
+
+        .teacher-name {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .teacher-details {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            font-size: 16px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Loading and Entrance Animations */
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .slide-up {
+            animation: slideUp 0.6s ease-out forwards;
+        }
+
+        .scale-in {
+            animation: scaleIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from { 
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Pulse animation for tiles */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .container {
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* KPI Tiles */
+        .tiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            perspective: 1000px;
+        }
+
+        .tile {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px 25px;
+            text-align: center;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        .tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #7ec926, #6bb820, #5aa01a, #4a8a15);
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .tile:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .tile h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            color: rgba(0, 0, 0, 0.7);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tile .subtitle {
+            margin: 8px 0 0 0;
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.5);
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0.3px;
+            line-height: 1.3;
+        }
+
+        .tile p {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #7ec926, #6bb820);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Trend-specific colors */
+        .tile.trend-positive p {
+            background: linear-gradient(135deg, #7ec926, #6bb820);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tile.trend-negative p {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tile.trend-neutral p {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Performance vs Grade tile styling */
+        .tile.performance-above p {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tile.performance-above::before {
+            background: linear-gradient(90deg, #22c55e, #16a34a, #15803d, #166534);
+        }
+
+        .tile.performance-on-par p {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tile.performance-on-par::before {
+            background: linear-gradient(90deg, #22c55e, #16a34a, #15803d, #166534);
+        }
+
+        .tile.performance-below p {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tile.performance-below::before {
+            background: linear-gradient(90deg, #ef4444, #dc2626, #b91c1c, #991b1b);
+        }
+
+        .tile.trend-positive::before {
+            background: linear-gradient(90deg, #7ec926, #6bb820, #5aa01a, #4a8a15);
+        }
+
+        .tile.trend-negative::before {
+            background: linear-gradient(90deg, #ef4444, #dc2626, #b91c1c, #991b1b);
+        }
+
+        .tile.trend-neutral::before {
+            background: linear-gradient(90deg, #22c55e, #16a34a, #15803d, #166534);
+        }
+
+        /* Subject Performance Analysis tile styling - using same colors as Total Students tile */
+        .tile.performance-excelling p {
+            background: linear-gradient(135deg, #7ec926, #6bb820);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tile.performance-excelling::before {
+            background: linear-gradient(90deg, #7ec926, #6bb820, #5aa01a, #4a8a15);
+        }
+
+        .tile.performance-consistent p {
+            background: linear-gradient(135deg, #7ec926, #6bb820);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tile.performance-consistent::before {
+            background: linear-gradient(90deg, #7ec926, #6bb820, #5aa01a, #4a8a15);
+        }
+
+        .tile.performance-needs-attention p {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tile.performance-needs-attention::before {
+            background: linear-gradient(90deg, #ef4444, #dc2626, #b91c1c, #991b1b);
+        }
+
+        /* Section Styling */
+        section {
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #7ec926, #6bb820);
+        }
+
+        section:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        h2 {
+            color: rgba(0, 0, 0, 0.8);
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #7ec926, #6bb820);
+            border-radius: 2px;
+        }
+
+        /* Chapter Averages Chart */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            height: 450px;
+            transition: all 0.3s ease;
+        }
+
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #7ec926, #6bb820, #5aa01a, #4a8a15);
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .chart-container canvas {
+            border-radius: 12px;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        }
+
+        /* Risk Grid */
+        .risk-grid {
+            margin-top: 20px;
+            overflow-x: auto;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .risk-grid table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .risk-grid th {
+            background: linear-gradient(135deg, #7ec926, #6bb820);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 12px;
+            padding: 15px 12px;
+            text-align: center;
+        }
+
+        .risk-grid td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .risk-grid tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .risk-grid tr:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.01);
+        }
+
+        /* Filter Controls */
+        .filter-controls {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-dropdown {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            color: #374151;
+            min-width: 120px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-dropdown:focus {
+            outline: none;
+            border-color: #7ec926;
+            box-shadow: 0 0 0 3px rgba(126, 201, 38, 0.1);
+        }
+
+        .filter-dropdown:hover {
+            background: rgba(255, 255, 255, 1);
+            border-color: #7ec926;
+        }
+
+        .clear-filters-btn:hover {
+            background: #dc2626 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Risk level badges */
+        .risk-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .risk-badge.high {
+            background: #fecaca;
+            color: #991b1b;
+        }
+
+        .risk-badge.medium {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+
+        .risk-badge.low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        /* New support level badges */
+        .risk-badge.needsupport {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .risk-badge.needspractice {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .risk-badge.needspractice {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .risk-badge.ontrack {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        /* New support level badges */
+        .risk-badge.needsupport {
+            background: #fecaca;
+            color: #991b1b;
+        }
+
+        .risk-badge.needspractice {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* Two-Column Layout */
+        .two-column-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+            align-items: stretch;
+        }
+
+        .tile-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tile-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #7ec926, #6bb820);
+        }
+
+        .tile-section:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .tile-section h3 {
+            color: rgba(0, 0, 0, 0.8);
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .tile-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, #7ec926, #6bb820);
+            border-radius: 1px;
+        }
+
+        /* List items styling */
+        .item-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+        }
+
+        .item-list li {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.8);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, #7ec926, #6bb820);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .item-list li:hover::before {
+            transform: scaleY(1);
+        }
+
+        .item-list li:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateX(8px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .item-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Group cards */
+        .group-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .group-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #7ec926, #6bb820);
+        }
+
+        .group-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .group-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: rgba(0, 0, 0, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .group-details {
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.6);
+            line-height: 1.5;
+        }
+
+        .student-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .student-tag {
+            background: rgba(34, 197, 94, 0.1);
+            color: rgba(34, 197, 94, 0.9);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Tab System Styles */
+        .tab-container {
+            margin: 30px 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-navigation {
+            display: flex;
+            background: linear-gradient(135deg, #7ec926 0%, #6bb820 100%);
+            margin: 0;
+            padding: 0;
+        }
+
+        .tab-button {
+            flex: 1;
+            background: none;
+            border: none;
+            color: white;
+            padding: 20px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tab-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-button.active {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .tab-button:not(:last-child) {
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tab-content {
+            padding: 30px;
+            min-height: 400px;
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Class Performance Cards */
+        .class-performance-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .class-performance-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #7ec926, #6bb820);
+        }
+
+        .class-performance-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .class-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .class-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: rgba(0, 0, 0, 0.8);
+            margin: 0;
+        }
+
+        .class-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .class-stat {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 12px;
+            min-width: 80px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.6);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: rgba(0, 0, 0, 0.8);
+        }
+
+        .class-student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .student-performance-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            padding: 18px 20px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .student-performance-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #7ec926, #6bb820, #5aa01a, #4a8a15);
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease infinite;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .student-performance-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .student-performance-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 
+                0 12px 30px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+            border-color: rgba(126, 201, 38, 0.5);
+        }
+
+        .student-performance-card:active {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .student-name {
+            font-weight: 700;
+            color: rgba(0, 0, 0, 0.9);
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-transform: capitalize;
+            letter-spacing: 0.3px;
+        }
+
+        .student-score {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #7ec926, #6bb820);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .student-score::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, #7ec926, #6bb820);
+            border-radius: 1px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .student-performance-card:hover .student-score::after {
+            opacity: 1;
+        }
+
+        /* Performance-based button styling */
+        .student-performance-card.excellent {
+            border-color: rgba(34, 197, 94, 0.5);
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(22, 163, 74, 0.08));
+        }
+
+        .student-performance-card.excellent:hover {
+            border-color: rgba(34, 197, 94, 0.7);
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(22, 163, 74, 0.12));
+        }
+
+        .student-performance-card.good {
+            border-color: rgba(59, 130, 246, 0.5);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(37, 99, 235, 0.08));
+        }
+
+        .student-performance-card.good:hover {
+            border-color: rgba(59, 130, 246, 0.7);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.12));
+        }
+
+        .student-performance-card.satisfactory {
+            border-color: rgba(20, 184, 166, 0.5);
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.15), rgba(13, 148, 136, 0.08));
+        }
+
+        .student-performance-card.satisfactory:hover {
+            border-color: rgba(20, 184, 166, 0.7);
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(13, 148, 136, 0.12));
+        }
+
+        .student-performance-card.needs-improvement {
+            border-color: rgba(236, 72, 153, 0.5);
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.15), rgba(219, 39, 119, 0.08));
+        }
+
+        .student-performance-card.needs-improvement:hover {
+            border-color: rgba(236, 72, 153, 0.7);
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(219, 39, 119, 0.12));
+        }
+
+        .student-performance-card.at-risk {
+            border-color: rgba(147, 197, 253, 0.5);
+            background: linear-gradient(135deg, rgba(147, 197, 253, 0.15), rgba(96, 165, 250, 0.08));
+        }
+
+        .student-performance-card.at-risk:hover {
+            border-color: rgba(147, 197, 253, 0.7);
+            background: linear-gradient(135deg, rgba(147, 197, 253, 0.2), rgba(96, 165, 250, 0.12));
+        }
+
+
+        /* Narrative display */
+        .narrative-display {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 15px;
+            font-size: 16px;
+            color: rgba(0, 0, 0, 0.8);
+            line-height: 1.6;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* Enhanced Class Performance Section */
+        .class-performance-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .performance-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .performance-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #7ec926, #6bb820, #5aa01a, #4a8a15);
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        .performance-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+        }
+
+        .performance-card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .performance-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #7ec926, #6bb820);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 18px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(126, 201, 38, 0.3);
+        }
+
+        .performance-card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: rgba(0, 0, 0, 0.9);
+            margin: 0;
+        }
+
+        .performance-content {
+            font-size: 15px;
+            color: rgba(0, 0, 0, 0.8);
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .performance-highlight {
+            background: linear-gradient(135deg, rgba(126, 201, 38, 0.1), rgba(107, 184, 32, 0.1));
+            border-left: 4px solid #7ec926;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.9);
+        }
+
+        @media (max-width: 768px) {
+            .two-column-container {
+                grid-template-columns: 1fr;
+            }
+
+            .tiles {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+
+            .class-performance-container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .performance-card {
+                padding: 20px;
+            }
+
+            .performance-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                text-align: left;
+            }
+
+            .performance-icon {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .risk-grid {
+                font-size: 12px;
+            }
+
+            .group-card {
+                padding: 15px;
+            }
+
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <!-- QESBH Logo -->
+        <div class="qesbh-logo">
+            <img src="image.png" alt="QESBH Logo" onerror="this.src='https://via.placeholder.com/200x200/7ec926/ffffff?text=QESBH'">
+        </div>
+        
+        <!-- Teacher Information -->
+        <div class="teacher-info">
+            <div class="teacher-name">{{username}}</div>
+            <div class="teacher-details">
+                <div class="detail-item">
+                    <div class="detail-label">Role</div>
+                    <div class="detail-value">{{role}}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Class Teacher of</div>
+                    <div class="detail-value">Grade {{assignedClassNumber}}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Subject</div>
+                    <div class="detail-value">{{subject}}</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Teacher Role Tabs - Now at the top -->
+        <div class="tab-container" id="teacherRoleTabs" style="display: none;">
+            <div class="tab-navigation">
+                <button class="tab-button active" id="classTeacherTab" onclick="switchTab('classTeacher')">
+                    Class Teacher
+                </button>
+                <button class="tab-button" id="subjectTeacherTab" onclick="switchTab('subjectTeacher')">
+                    Subject Teacher
+                </button>
+            </div>
+            
+            <div class="tab-content">
+                <!-- Class Teacher Tab Pane -->
+                <div class="tab-pane active" id="classTeacherPane">
+                    <h2 style="text-align: center; margin-bottom: 30px;">Class Teacher Dashboard - Grade <span id="assignedClassNumber"></span></h2>
+                    
+                    <!-- KPI Tiles for Class Teacher -->
+                    <div class="tiles fade-in" style="margin-bottom: 30px;">
+                        <div class="tile slide-up">
+                            <h3>Total Students</h3>
+                            <p id="classTotalStudents">0</p>
+                            <div class="subtitle">Students in your class</div>
+                        </div>
+                        <div class="tile slide-up">
+                            <h3>Class Average</h3>
+                            <p id="classAvgProficiency">0%</p>
+                            <div class="subtitle">Average grade out of 5</div>
+                        </div>
+                        <div class="tile slide-up">
+                            <h3>Students needing additional support</h3>
+                            <p id="classAtRiskStudents">0</p>
+                            <div class="subtitle">Students below 3.0 grade</div>
+                        </div>
+                        <div class="tile slide-up" id="performanceVsGradeTile">
+                            <h3>Class Performance Analysis</h3>
+                            <p id="performanceVsGradeValue">{{performance_vs_grade}}</p>
+                            <div class="subtitle">Class Performance vs Grade Average</div>
+                        </div>
+                    </div>
+
+                    <!-- Student Overview Table -->
+                    <section class="scale-in">
+                        <h2>Student Performance Overview</h2>
+                        <div class="risk-grid">
+                            <table id="studentOverviewTable">
+                                <thead>
+                                    <tr>
+                                        <th>Student Name</th>
+                                        <th>Overall Proficiency</th>
+                                        <th>Q1</th>
+                                        <th>Q2</th>
+                                        <th>Q3</th>
+                                        <th>Q4</th>
+                                        <th>Trend</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentOverviewBody">
+                                    <!-- Student data will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- Subject Performance Chart -->
+                    <section class="scale-in" style="margin-top: 30px;">
+                        <h2>Subject-wise Class Performance</h2>
+                        <div class="chart-container">
+                            <canvas id="classSubjectChart"></canvas>
+                        </div>
+                    </section>
+
+                    <!-- Student × Topics Risk Grid for Class Teacher -->
+                    <section class="scale-in" style="margin-top: 30px;">
+                        <h2>Individual Learning Insights</h2>
+                        
+                        <!-- Filter Controls -->
+                        <div class="filter-controls" style="margin-bottom: 20px;">
+                            <!-- Labels Row with Clear Button -->
+                            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; margin-bottom: 5px;">
+                                <div style="width: 150px;">
+                                    <label style="font-weight: 600; color: #374151;">Student:</label>
+                                </div>
+                                <div style="width: 350px;">
+                                    <label style="font-weight: 600; color: #374151;">Topic:</label>
+                                </div>
+                                <div style="width: 180px;">
+                                    <label style="font-weight: 600; color: #374151;">Support Level:</label>
+                                </div>
+                                <div style="margin-left: auto;">
+                                    <button id="clearStudentTopicsFilters" class="clear-filters-btn" style="background: linear-gradient(135deg, #6b7280, #4b5563); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" onmouseover="this.style.background='linear-gradient(135deg, #4b5563, #374151)'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.15)'" onmouseout="this.style.background='linear-gradient(135deg, #6b7280, #4b5563)'; this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.1)'">
+                                        Clear Filters
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Filter Dropdowns Row -->
+                            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; margin-bottom: 10px;">
+                                <div style="width: 150px;">
+                                    <select id="studentTopicsStudentFilter" class="filter-dropdown" style="width: 100%;">
+                                        <option value="">All Students</option>
+                                    </select>
+                                </div>
+                                <div style="width: 350px;">
+                                    <select id="studentTopicsTopicFilter" class="filter-dropdown" style="width: 100%;">
+                                        <option value="">All Topics</option>
+                                    </select>
+                                </div>
+                                <div style="width: 180px;">
+                                    <select id="studentTopicsRiskLevelFilter" class="filter-dropdown" style="width: 100%;">
+                                        <option value="">All Support Levels</option>
+                                        <option value="Need Support">Need Support</option>
+                                        <option value="Needs Practice">Needs Practice</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="risk-grid">
+                            <table id="riskGridTable">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Subject</th>
+                                        <th>Topic</th>
+                                        <th>Support Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="riskGridBody">
+                                    <!-- Risk grid data will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Subject Teacher Tab Pane -->
+                <div class="tab-pane" id="subjectTeacherPane">
+                    <h2 style="text-align: center; margin-bottom: 30px;">Subject Teacher Dashboard - <span id="subjectName"></span></h2>
+                    
+                    <!-- KPI Tiles for Subject Teacher -->
+                    <div class="tiles fade-in" style="margin-bottom: 30px;">
+                        <div class="tile slide-up">
+                            <h3>Overall Average</h3>
+                            <p id="subjectOverallAvg">0</p>
+                            <div class="subtitle">Your students' average grade</div>
+                        </div>
+                        <div class="tile slide-up">
+                            <h3>Total Students</h3>
+                            <p id="subjectTotalStudents">0</p>
+                            <div class="subtitle">Students assigned to you</div>
+                        </div>
+                        <div class="tile slide-up">
+                            <h3>Students needing additional support</h3>
+                            <p id="subjectAtRiskStudents">0</p>
+                            <div class="subtitle">Among your assigned students</div>
+                        </div>
+                        <div class="tile slide-up" id="subjectPerformanceTile">
+                            <h3>Subject Performance Analysis</h3>
+                            <p id="subjectPerformanceValue">Consistent</p>
+                            <div class="subtitle">Overall subject performance status</div>
+                        </div>
+                    </div>
+
+
+                    <!-- Class-wise Performance -->
+                    <section class="scale-in">
+                        <h2>Class-wise Performance</h2>
+                        <div id="classPerformanceContainer">
+                            <!-- Class performance cards will be populated here -->
+                        </div>
+                    </section>
+
+                    <!-- Chapter Averages for Subject Teacher -->
+                    <section class="scale-in" style="margin-top: 30px;">
+                        <h2>Chapter Averages - <span id="subjectNameInChapter"></span></h2>
+                        <div class="chart-container">
+                            <canvas id="subjectChapterAveragesChart"></canvas>
+                        </div>
+                    </section>
+
+                    <!-- Subject-specific Takeaways -->
+                    <div class="two-column-container fade-in" style="margin-top: 30px;">
+                        <div class="tile-section slide-up">
+                            <h3>Re-teach Topics - <span id="subjectNameInReteach"></span></h3>
+                            <ul class="item-list" id="subjectReteachTopicsList">
+                                <!-- Subject-specific re-teach topics will be populated here -->
+                            </ul>
+                        </div>
+                        <div class="tile-section slide-up">
+                            <h3>Chapter-based Groups</h3>
+                            <div id="subjectGroupsContainer">
+                                <!-- Chapter-based groups will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subject-specific Performance Grid -->
+                    <section class="scale-in" style="margin-top: 30px;">
+                        <h2>Subject Performance Insights</h2>
+                        
+                        <!-- Filter Controls -->
+                        <div class="filter-controls" style="margin-bottom: 20px;">
+                            <!-- Labels Row with Clear Button -->
+                            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; margin-bottom: 5px;">
+                                <div style="width: 120px;">
+                                    <label style="font-weight: 600; color: #374151;">Class:</label>
+                                </div>
+                                <div style="width: 150px;">
+                                    <label style="font-weight: 600; color: #374151;">Student:</label>
+                                </div>
+                                <div style="width: 350px;">
+                                    <label style="font-weight: 600; color: #374151;">Topic:</label>
+                                </div>
+                                <div style="width: 180px;">
+                                    <label style="font-weight: 600; color: #374151;">Support Level:</label>
+                                </div>
+                                <div style="margin-left: auto;">
+                                    <button id="clearFilters" class="clear-filters-btn" style="background: linear-gradient(135deg, #6b7280, #4b5563); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" onmouseover="this.style.background='linear-gradient(135deg, #4b5563, #374151)'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.15)'" onmouseout="this.style.background='linear-gradient(135deg, #6b7280, #4b5563)'; this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.1)'">
+                                        Clear Filters
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Filter Dropdowns Row -->
+                            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; margin-bottom: 10px;">
+                                <div style="width: 120px;">
+                                    <select id="classFilter" class="filter-dropdown" style="width: 100%;">
+                                        <option value="">All Classes</option>
+                                    </select>
+                                </div>
+                                <div style="width: 150px;">
+                                    <select id="studentFilter" class="filter-dropdown" style="width: 100%;">
+                                        <option value="">All Students</option>
+                                    </select>
+                                </div>
+                                <div style="width: 350px;">
+                                    <select id="topicFilter" class="filter-dropdown" style="width: 100%;">
+                                        <option value="">All Topics</option>
+                                    </select>
+                                </div>
+                                <div style="width: 180px;">
+                                    <select id="supportLevelFilter" class="filter-dropdown" style="width: 100%;">
+                                        <option value="">All Support Levels</option>
+                                        <option value="Need Support">Need Support</option>
+                                        <option value="Needs Practice">Needs Practice</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="risk-grid">
+                            <table id="subjectRiskGridTable">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Class</th>
+                                        <th>Topic</th>
+                                        <th>Support Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subjectRiskGridBody">
+                                    <!-- Subject performance grid data will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Data from server
+        const chapterAveragesData = {{chapter_averages_json}};
+        const studentTopicRiskData = {{student_topic_risk_json}};
+        const reteachTopicsData = {{reteach_topics_json}};
+        const suggestedGroupsData = {{suggested_groups_json}};
+        
+        // New teacher role data
+        const classTeacherData = {{class_teacher_data_json}};
+        const subjectTeacherData = {{subject_teacher_data_json}};
+        const isClassTeacher = {{is_class_teacher|lower}};
+        const isSubjectTeacher = {{is_subject_teacher|lower}};
+
+        console.log('Chapter averages:', chapterAveragesData);
+        console.log('Student topic risk:', studentTopicRiskData);
+        console.log('Reteach topics:', reteachTopicsData);
+        console.log('Suggested groups:', suggestedGroupsData);
+        console.log('Class teacher data:', classTeacherData);
+        console.log('Subject teacher data:', subjectTeacherData);
+        console.log('Is class teacher:', isClassTeacher);
+        console.log('Is subject teacher:', isSubjectTeacher);
+
+        // Function to determine subject performance tile styling
+        function updateSubjectPerformanceTileStyling() {
+            const subjectPerformanceTile = document.getElementById('subjectPerformanceTile');
+            const performanceValue = document.getElementById('subjectPerformanceValue').textContent;
+            
+            // Remove existing performance classes
+            subjectPerformanceTile.classList.remove('performance-excelling', 'performance-consistent', 'performance-needs-attention');
+            
+            // Apply appropriate styling based on performance value
+            if (performanceValue === 'Excelling') {
+                subjectPerformanceTile.classList.add('performance-excelling');
+            } else if (performanceValue === 'Needs Attention') {
+                subjectPerformanceTile.classList.add('performance-needs-attention');
+            } else {
+                subjectPerformanceTile.classList.add('performance-consistent');
+            }
+        }
+
+        function updatePerformanceVsGradeTileStyling() {
+            const performanceTile = document.getElementById('performanceVsGradeTile');
+            
+            // Remove existing performance classes to keep default tile styling
+            performanceTile.classList.remove('performance-above', 'performance-on-par', 'performance-below');
+            
+            // Keep the default tile styling (no additional classes added)
+        }
+
+        // Initialize subject performance tile styling
+        updateSubjectPerformanceTileStyling();
+        
+        // Initialize performance vs grade tile styling
+        updatePerformanceVsGradeTileStyling();
+
+        // Chapter Averages Chart with dynamic scaling
+        function renderChapterAveragesChart() {
+            const ctx = document.getElementById('chapterAveragesChart').getContext('2d');
+            
+            // Prepare data for chart
+            const subjects = [...new Set(chapterAveragesData.map(item => item.Subject))];
+            const datasets = [];
+            
+            // Create a dataset for each subject
+            const colors = ['#22c55e', '#3b82f6', '#22c55e', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316'];
+            
+            subjects.forEach((subject, index) => {
+                const subjectData = chapterAveragesData.filter(item => item.Subject === subject);
+                const labels = subjectData.map(item => item.Chapter);
+                const data = subjectData.map(item => item['Q4 %'] / 20);
+                
+                // Create arrays for individual bar colors
+                const backgroundColors = [];
+                const borderColors = [];
+                
+                data.forEach((value) => {
+                    if (value < 3.3) {
+                        // Amber for values less than 3.3
+                        backgroundColors.push('#f59e0b20');
+                        borderColors.push('#f59e0b');
+                    } else {
+                        // Default color for values >= 3.3
+                        backgroundColors.push(colors[index % colors.length] + '20');
+                        borderColors.push(colors[index % colors.length]);
+                    }
+                });
+                
+                datasets.push({
+                    label: subject,
+                    data: data,
+                    backgroundColor: backgroundColors,
+                    borderColor: borderColors,
+                    borderWidth: 3,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                });
+            });
+
+            const allChapters = [...new Set(chapterAveragesData.map(item => item.Chapter))];
+            
+            // Calculate dynamic Y-axis scaling for multi-subject chart
+            const allData = chapterAveragesData.map(item => item['Q4 %'] / 20);
+            const dynamicScaling = calculateDynamicScaling(allData);
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: allChapters,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeInOutQuart',
+                        delay: (context) => {
+                            return context.dataIndex * 100;
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#22c55e',
+                            borderWidth: 2,
+                            cornerRadius: 8,
+                            displayColors: true,
+                            titleFont: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 13
+                            },
+                            padding: 12,
+                            callbacks: {
+                                title: function(context) {
+                                    return '📊 ' + context[0].label;
+                                },
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: 'rgba(0, 0, 0, 0.8)',
+                                font: {
+                                    size: 11,
+                                    weight: 'bold'
+                                },
+                                maxRotation: 45
+                            }
+                        },
+                        y: {
+                            min: dynamicScaling.min,
+                            max: dynamicScaling.max,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)',
+                                lineWidth: 1
+                            },
+                            ticks: {
+                                color: 'rgba(0, 0, 0, 0.8)',
+                                font: {
+                                    size: 11
+                                },
+                                callback: function(value) {
+                                    return value.toFixed(1);
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        // Risk Grid - for Class Teacher, show all students with all topics across all subjects
+        function renderRiskGrid() {
+            const riskGridBody = document.getElementById('riskGridBody');
+            riskGridBody.innerHTML = '';
+
+            if (!isClassTeacher || !classTeacherData) {
+                // Show message if not a class teacher
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="4" style="text-align: center; padding: 20px; color: rgba(0,0,0,0.6);">This view is only available for class teachers</td>';
+                riskGridBody.appendChild(row);
+                return;
+            }
+
+            // Get list of all students from the class
+            const classStudentNames = classTeacherData.student_overview.map(s => s['Student Name']);
+            
+            // Create a comprehensive list of all students with ALL their subjects and topics
+            const allStudentTopics = [];
+            
+            // For each student in the class, get ALL their subjects and topics
+            classStudentNames.forEach(studentName => {
+                // Get all data for this student (not just risk data)
+                const studentAllData = studentTopicRiskData.filter(item => 
+                    item['Student Name'] === studentName
+                );
+                
+                if (studentAllData.length > 0) {
+                    // Group by Subject and Topic to get unique combinations
+                    const topicMap = {};
+                    studentAllData.forEach(item => {
+                        const key = `${item.Subject}-${item.Topic}`;
+                        // Keep the entry with the highest risk duration if multiple exist
+                        if (!topicMap[key] || item['Risk Duration (weeks)'] > topicMap[key]['Risk Duration (weeks)']) {
+                            topicMap[key] = item;
+                        }
+                    });
+                    
+                    // Add all topic entries for this student
+                    Object.values(topicMap).forEach(item => {
+                        allStudentTopics.push(item);
+                    });
+                }
+            });
+
+            if (allStudentTopics.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="4" style="text-align: center; padding: 20px; color: rgba(0,0,0,0.6);">No topic data available for students in this class</td>';
+                riskGridBody.appendChild(row);
+                return;
+            }
+
+            // Sort by student name, then subject, then topic
+            allStudentTopics.sort((a, b) => {
+                if (a['Student Name'] !== b['Student Name']) {
+                    return a['Student Name'].localeCompare(b['Student Name']);
+                }
+                if (a.Subject !== b.Subject) {
+                    return a.Subject.localeCompare(b.Subject);
+                }
+                return a.Topic.localeCompare(b.Topic);
+            });
+
+            allStudentTopics.forEach(item => {
+                const row = document.createElement('tr');
+                
+                const originalSupportLevel = item['Support Level'];
+                // Map support levels to display format
+                let supportLevel, supportBadgeClass;
+                if (originalSupportLevel === 'Need Support') {
+                    supportLevel = 'Need Support';
+                    supportBadgeClass = 'needsupport';
+                } else if (originalSupportLevel === 'Needs Practice') {
+                    supportLevel = 'Needs Practice';
+                    supportBadgeClass = 'needspractice';
+                } else {
+                    // For topics without specific support data, show as "Needs Practice"
+                    supportLevel = 'Needs Practice';
+                    supportBadgeClass = 'needspractice';
+                }
+                
+                row.innerHTML = `
+                    <td><strong>${item['Student Name']}</strong></td>
+                    <td>${item.Subject}</td>
+                    <td>${item.Topic}</td>
+                    <td><span class="risk-badge ${supportBadgeClass}">${supportLevel}</span></td>
+                `;
+                
+                riskGridBody.appendChild(row);
+            });
+        }
+
+
+        // Tab Switching Function
+        function switchTab(tabName) {
+            // Remove active class from all tabs and panes
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            
+            // Add active class to selected tab and pane
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            document.getElementById(tabName + 'Pane').classList.add('active');
+            
+            // Re-render charts when switching tabs (Chart.js needs visible canvas)
+            setTimeout(() => {
+                if (tabName === 'classTeacher' && isClassTeacher && classTeacherData) {
+                    renderClassSubjectChart();
+                } else if (tabName === 'subjectTeacher' && isSubjectTeacher && subjectTeacherData) {
+                    renderSubjectChapterAveragesChart();
+                }
+            }, 100);
+        }
+
+        // Teacher Role Tab Management
+        function setupTeacherRoleTabs() {
+            const tabContainer = document.getElementById('teacherRoleTabs');
+            const classTeacherTab = document.getElementById('classTeacherTab');
+            const subjectTeacherTab = document.getElementById('subjectTeacherTab');
+            
+            // Always show tab container (all teachers should have at least one role)
+            tabContainer.style.display = 'block';
+            
+            // Configure tabs based on teacher roles
+            if (!isClassTeacher) {
+                // Hide class teacher tab if not a class teacher
+                classTeacherTab.style.display = 'none';
+                // Switch to subject teacher tab by default
+                switchTab('subjectTeacher');
+            } else if (!isSubjectTeacher) {
+                // Hide subject teacher tab if not a subject teacher
+                subjectTeacherTab.style.display = 'none';
+                // Class teacher tab is already active by default
+            }
+            // If both roles, show both tabs (class teacher active by default)
+        }
+
+        // Class Teacher Functions
+        function renderClassTeacherSection() {
+            if (!isClassTeacher || !classTeacherData) return;
+            
+            // Update class number and stats
+            document.getElementById('assignedClassNumber').textContent = classTeacherData.assigned_class;
+            document.getElementById('classTotalStudents').textContent = classTeacherData.total_students;
+            document.getElementById('classAvgProficiency').textContent = (classTeacherData.class_avg_proficiency / 20).toFixed(2);
+            document.getElementById('classAtRiskStudents').textContent = classTeacherData.at_risk_students;
+            
+            // Render student overview table
+            renderStudentOverviewTable();
+            
+            // Render class subject chart (only if tab is visible)
+            const classTeacherPane = document.getElementById('classTeacherPane');
+            if (classTeacherPane.classList.contains('active')) {
+                renderClassSubjectChart();
+            }
+        }
+
+        function renderStudentOverviewTable() {
+            const tbody = document.getElementById('studentOverviewBody');
+            tbody.innerHTML = '';
+            
+            classTeacherData.student_overview.forEach(student => {
+                const row = document.createElement('tr');
+                
+                // Calculate trend using grades
+                const q3 = student.Q3;
+                const q4 = student.Q4;
+                const trend = q4 > q3 ? '↑' : q4 < q3 ? '↓' : '→';
+                const trendClass = q4 > q3 ? 'trend-positive' : q4 < q3 ? 'trend-negative' : 'trend-neutral';
+                
+                row.innerHTML = `
+                    <td><strong>${student['Student Name']}</strong></td>
+                    <td>${(student['Overall Proficiency %'] / 20).toFixed(2)}</td>
+                    <td>${student.Q1.toFixed(2)}</td>
+                    <td>${student.Q2.toFixed(2)}</td>
+                    <td>${student.Q3.toFixed(2)}</td>
+                    <td>${student.Q4.toFixed(2)}</td>
+                    <td><span class="${trendClass}">${trend}</span></td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderClassSubjectChart() {
+            const ctx = document.getElementById('classSubjectChart').getContext('2d');
+            
+            const labels = classTeacherData.subject_performance.map(item => item.subject);
+            const data = classTeacherData.subject_performance.map(item => item.avg_proficiency);
+            
+            // Define art, music, and sports subjects
+            const artsSubjects = ['Art', 'Music', 'Sports', 'Physical Education', 'PE', 'Fine Arts', 'Drama', 'Dance'];
+            
+            // Colors: Academic subjects (lime green) vs Art/Music/Sports (teal green)
+            const academicColor = { bg: 'rgba(126, 201, 38, 0.2)', border: 'rgba(126, 201, 38, 1)' };  // Lime green
+            const artsColor = { bg: 'rgba(20, 184, 166, 0.2)', border: 'rgba(20, 184, 166, 1)' };      // Teal
+            
+            // Determine colors for each subject
+            const backgroundColors = labels.map(subject => {
+                const isArts = artsSubjects.some(art => subject.toLowerCase().includes(art.toLowerCase()));
+                return isArts ? artsColor.bg : academicColor.bg;
+            });
+            
+            const borderColors = labels.map(subject => {
+                const isArts = artsSubjects.some(art => subject.toLowerCase().includes(art.toLowerCase()));
+                return isArts ? artsColor.border : academicColor.border;
+            });
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Class Average (Grade)',
+                        data: data.map(value => value / 20),
+                        backgroundColor: backgroundColors,
+                        borderColor: borderColors,
+                        borderWidth: 3,
+                        borderRadius: 8,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeInOutQuart'
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#22c55e',
+                            borderWidth: 2,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                color: 'rgba(0, 0, 0, 0.8)',
+                                font: { size: 12, weight: 'bold' }
+                            }
+                        },
+                        y: {
+                            min: 0,
+                            max: 5,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)',
+                                lineWidth: 1
+                            },
+                            ticks: {
+                                color: 'rgba(0, 0, 0, 0.8)',
+                                font: { size: 11 },
+                                callback: function(value) {
+                                    return value.toFixed(1);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Subject Teacher Functions
+        function renderSubjectTeacherSection() {
+            if (!isSubjectTeacher || !subjectTeacherData) return;
+            
+            // Calculate metrics for assigned students only
+            let assignedStudentsTotal = 0;
+            let assignedStudentsAtRisk = 0;
+            let assignedStudentsProficiencySum = 0;
+            let assignedStudentsCount = 0;
+            
+            // Aggregate data from all classes taught by this teacher
+            subjectTeacherData.class_performance.forEach(classData => {
+                assignedStudentsTotal += classData.student_count;
+                assignedStudentsAtRisk += classData.at_risk_count;
+                
+                // Sum up proficiencies from all students in this class
+                classData.students.forEach(student => {
+                    assignedStudentsProficiencySum += student['Overall Proficiency'];
+                    assignedStudentsCount++;
+                });
+            });
+            
+            // Calculate average proficiency for assigned students only
+            const assignedStudentsAvgProficiency = assignedStudentsCount > 0 ? 
+                (assignedStudentsProficiencySum / assignedStudentsCount) : 0;
+            
+            // Update subject name and stats with assigned students metrics
+            document.getElementById('subjectName').textContent = subjectTeacherData.subject;
+            document.getElementById('subjectOverallAvg').textContent = assignedStudentsAvgProficiency.toFixed(2);
+            document.getElementById('subjectTotalStudents').textContent = assignedStudentsTotal;
+            document.getElementById('subjectAtRiskStudents').textContent = assignedStudentsAtRisk;
+            
+            // Calculate and set subject performance analysis
+            let subjectPerformanceStatus = "Consistent";
+            let performanceClass = "performance-consistent";
+            if (assignedStudentsAvgProficiency > 4.0) {
+                subjectPerformanceStatus = "Excelling";
+                performanceClass = "performance-excelling";
+            } else if (assignedStudentsAvgProficiency < 3.0) {
+                subjectPerformanceStatus = "Needs Attention";
+                performanceClass = "performance-needs-attention";
+            }
+            document.getElementById('subjectPerformanceValue').textContent = subjectPerformanceStatus;
+            
+            // Apply styling to the subject performance tile
+            const subjectPerformanceTile = document.getElementById('subjectPerformanceTile');
+            subjectPerformanceTile.classList.remove('performance-excelling', 'performance-consistent', 'performance-needs-attention');
+            subjectPerformanceTile.classList.add(performanceClass);
+            
+            // Update subject name in various sections
+            document.getElementById('subjectNameInChapter').textContent = subjectTeacherData.subject;
+            document.getElementById('subjectNameInReteach').textContent = subjectTeacherData.subject;
+            
+            // Render class performance cards
+            renderClassPerformanceCards();
+            
+            // Render subject-specific content
+            renderSubjectChapterAveragesChart();
+            renderSubjectRiskGrid();
+            renderSubjectReteachTopics();
+            renderSubjectGroups();
+        }
+
+        // Subject-specific chart rendering with dynamic scaling
+        function renderSubjectChapterAveragesChart() {
+            if (!isSubjectTeacher || !subjectTeacherData) return;
+            
+            const ctx = document.getElementById('subjectChapterAveragesChart').getContext('2d');
+            
+            // Filter chapter averages for this subject only
+            const subjectChapterData = chapterAveragesData.filter(item => 
+                item.Subject === subjectTeacherData.subject
+            );
+            
+            const labels = subjectChapterData.map(item => item.Chapter);
+            const data = subjectChapterData.map(item => item['Q4 %'] / 20);
+            
+            // Create arrays for individual bar colors based on thirds distribution
+            const backgroundColors = [];
+            const borderColors = [];
+            
+            // Sort data to find distribution by thirds
+            const sortedData = data.map((value, index) => ({ value, index }))
+                .sort((a, b) => b.value - a.value); // Sort descending (highest first)
+            
+            const totalItems = sortedData.length;
+            const topTwoThirds = Math.ceil(totalItems * 2 / 3);
+            const bottomThird = totalItems - topTwoThirds;
+            
+            // Check if amber bars (bottom 1/3rd) are more than 10
+            const shouldUseRed = bottomThird > 10;
+            const redCount = shouldUseRed ? 3 : 0; // Use red for lowest 3 if amber count > 10
+            
+            data.forEach((value, index) => {
+                const sortedIndex = sortedData.findIndex(item => item.index === index);
+                
+                if (sortedIndex < topTwoThirds) {
+                    // Green for top 2/3rd
+                    backgroundColors.push('rgba(34, 197, 94, 0.2)');
+                    borderColors.push('rgba(34, 197, 94, 1)');
+                } else if (shouldUseRed && sortedIndex >= totalItems - redCount) {
+                    // Red for lowest 3 chapters when amber count > 10
+                    backgroundColors.push('rgba(239, 68, 68, 0.2)');
+                    borderColors.push('rgba(239, 68, 68, 1)');
+                } else {
+                    // Amber for bottom 1/3rd (or remaining bottom third when red is used)
+                    backgroundColors.push('rgba(245, 158, 11, 0.2)');
+                    borderColors.push('rgba(245, 158, 11, 1)');
+                }
+            });
+            
+            // Calculate dynamic Y-axis scaling based on data variance
+            const dynamicScaling = calculateDynamicScaling(data);
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: subjectTeacherData.subject + ' Performance (Grade)',
+                        data: data,
+                        backgroundColor: backgroundColors,
+                        borderColor: borderColors,
+                        borderWidth: 3,
+                        borderRadius: 8,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeInOutQuart'
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#22c55e',
+                            borderWidth: 2,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                color: 'rgba(0, 0, 0, 0.8)',
+                                font: { size: 12, weight: 'bold' }
+                            }
+                        },
+                        y: {
+                            min: dynamicScaling.min,
+                            max: dynamicScaling.max,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)',
+                                lineWidth: 1
+                            },
+                            ticks: {
+                                color: 'rgba(0, 0, 0, 0.8)',
+                                font: { size: 11 },
+                                callback: function(value) {
+                                    return value.toFixed(1);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Function to calculate dynamic Y-axis scaling based on data variance
+        function calculateDynamicScaling(data) {
+            if (!data || data.length === 0) {
+                return { min: 0, max: 5 };
+            }
+            
+            const minValue = Math.min(...data);
+            const maxValue = Math.max(...data);
+            const range = maxValue - minValue;
+            const mean = data.reduce((sum, val) => sum + val, 0) / data.length;
+            
+            // Calculate variance to determine if we need to zoom in
+            const variance = data.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / data.length;
+            const standardDeviation = Math.sqrt(variance);
+            
+            // If variance is low (data points are close together), zoom in
+            if (range < 1.5 && standardDeviation < 0.5) {
+                // Zoom in on the data range with some padding
+                const padding = Math.max(0.2, range * 0.1);
+                const zoomMin = Math.max(0, minValue - padding);
+                const zoomMax = Math.min(5, maxValue + padding);
+                
+                // Ensure minimum range of 0.5 for visibility
+                if (zoomMax - zoomMin < 0.5) {
+                    const center = (zoomMax + zoomMin) / 2;
+                    return {
+                        min: Math.max(0, center - 0.25),
+                        max: Math.min(5, center + 0.25)
+                    };
+                }
+                
+                return { min: zoomMin, max: zoomMax };
+            }
+            
+            // If variance is high or data is spread out, use standard scale
+            return { min: 0, max: 5 };
+        }
+
+        // Store original subject performance data for filtering
+        let originalSubjectRiskData = [];
+
+        // Subject-specific performance grid
+        function renderSubjectRiskGrid() {
+            if (!isSubjectTeacher || !subjectTeacherData) return;
+            
+            const riskGridBody = document.getElementById('subjectRiskGridBody');
+            riskGridBody.innerHTML = '';
+
+            // Filter risk data for this subject only
+            const subjectRiskData = studentTopicRiskData.filter(item => 
+                item.Subject === subjectTeacherData.subject
+            );
+
+            // Store original data for filtering
+            originalSubjectRiskData = subjectRiskData.map(item => {
+                // Use class information directly from the data
+                return {
+                    ...item,
+                    'Student Class': item.Class || 'Unknown'
+                };
+            });
+
+            // Populate filter dropdowns
+            populateFilterDropdowns();
+            
+            // Render the grid with current filters
+            applySubjectRiskFilters();
+        }
+
+        // Populate filter dropdowns with unique values
+        function populateFilterDropdowns() {
+            // Populate class filter
+            const classFilter = document.getElementById('classFilter');
+            const uniqueClasses = [...new Set(originalSubjectRiskData.map(item => item['Student Class']))].sort((a, b) => a - b);
+            
+            // Clear existing options except "All Classes"
+            classFilter.innerHTML = '<option value="">All Classes</option>';
+            uniqueClasses.forEach(className => {
+                const option = document.createElement('option');
+                option.value = className; // Use the actual class value (6, 7, etc.)
+                option.textContent = `Class ${className}`; // Display as "Class 6", "Class 7"
+                classFilter.appendChild(option);
+            });
+
+            // Populate student filter
+            const studentFilter = document.getElementById('studentFilter');
+            const uniqueStudents = [...new Set(originalSubjectRiskData.map(item => item['Student Name']))].sort();
+            
+            // Clear existing options except "All Students"
+            studentFilter.innerHTML = '<option value="">All Students</option>';
+            uniqueStudents.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student;
+                option.textContent = student;
+                studentFilter.appendChild(option);
+            });
+
+            // Populate topic filter
+            const topicFilter = document.getElementById('topicFilter');
+            const uniqueTopics = [...new Set(originalSubjectRiskData.map(item => item.Topic))].sort();
+            
+            // Clear existing options except "All Topics"
+            topicFilter.innerHTML = '<option value="">All Topics</option>';
+            uniqueTopics.forEach(topic => {
+                const option = document.createElement('option');
+                option.value = topic;
+                option.textContent = topic;
+                topicFilter.appendChild(option);
+            });
+        }
+
+        // Apply filters to subject risk grid
+        function applySubjectRiskFilters() {
+            const classFilter = document.getElementById('classFilter').value;
+            const studentFilter = document.getElementById('studentFilter').value;
+            const topicFilter = document.getElementById('topicFilter').value;
+            const supportLevelFilter = document.getElementById('supportLevelFilter').value;
+
+            const filteredData = originalSubjectRiskData.filter(item => {
+                // Convert both values to strings for comparison to handle numeric vs string matching
+                const classMatch = !classFilter || String(item['Student Class']) === String(classFilter);
+                const studentMatch = !studentFilter || item['Student Name'] === studentFilter;
+                const topicMatch = !topicFilter || item.Topic === topicFilter;
+                
+                // Map new filter values to support level data for matching
+                let supportLevelMatch = true;
+                if (supportLevelFilter) {
+                    const originalSupportLevel = item['Support Level'];
+                    if (supportLevelFilter === 'Need Support') {
+                        supportLevelMatch = originalSupportLevel === 'Need Support';
+                    } else if (supportLevelFilter === 'Needs Practice') {
+                        supportLevelMatch = originalSupportLevel === 'Needs Practice';
+                    } else {
+                        supportLevelMatch = originalSupportLevel === supportLevelFilter;
+                    }
+                }
+                
+                return classMatch && studentMatch && topicMatch && supportLevelMatch;
+            });
+
+            renderFilteredSubjectRiskGrid(filteredData);
+        }
+
+        // Render filtered subject risk grid
+        function renderFilteredSubjectRiskGrid(filteredData) {
+            const riskGridBody = document.getElementById('subjectRiskGridBody');
+            riskGridBody.innerHTML = '';
+
+            if (filteredData.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="4" style="text-align: center; padding: 20px; color: rgba(0,0,0,0.6);">No data matches the selected filters</td>';
+                riskGridBody.appendChild(row);
+                return;
+            }
+
+            filteredData.forEach(item => {
+                const row = document.createElement('tr');
+                
+                const originalSupportLevel = item['Support Level'];
+                // Map support levels to display format
+                let supportLevel, supportBadgeClass;
+                if (originalSupportLevel === 'Need Support') {
+                    supportLevel = 'Need Support';
+                    supportBadgeClass = 'needsupport';
+                } else if (originalSupportLevel === 'Needs Practice') {
+                    supportLevel = 'Needs Practice';
+                    supportBadgeClass = 'needspractice';
+                } else if (originalSupportLevel === 'Needs Practice') {
+                    supportLevel = 'Needs Practice';
+                    supportBadgeClass = 'needspractice';
+                } else {
+                    supportLevel = originalSupportLevel;
+                    supportBadgeClass = originalSupportLevel.toLowerCase().replace(' ', '');
+                }
+                
+                row.innerHTML = `
+                    <td><strong>${item['Student Name']}</strong></td>
+                    <td>Class ${item['Student Class']}</td>
+                    <td>${item.Topic}</td>
+                    <td><span class="risk-badge ${supportBadgeClass}">${supportLevel}</span></td>
+                `;
+                
+                riskGridBody.appendChild(row);
+            });
+        }
+
+        // Subject-specific re-teach topics
+        function renderSubjectReteachTopics() {
+            if (!isSubjectTeacher || !subjectTeacherData) return;
+            
+            const reteachList = document.getElementById('subjectReteachTopicsList');
+            reteachList.innerHTML = '';
+
+            // Filter re-teach topics for this subject only
+            const subjectReteachData = reteachTopicsData.filter(topic => 
+                topic.Subject === subjectTeacherData.subject
+            );
+
+            subjectReteachData.forEach(topic => {
+                const listItem = document.createElement('li');
+                listItem.innerHTML = `
+                    <div>
+                        <strong>${topic.Topic}</strong><br>
+                        <small>${topic.Student_Count} students affected</small>
+                    </div>
+                    <div style="text-align: right; font-size: 12px; color: rgba(0,0,0,0.6);">
+                        Avg: ${topic.Avg_Risk_Duration.toFixed(1)} weeks
+                    </div>
+                `;
+                reteachList.appendChild(listItem);
+            });
+        }
+
+        // Chapter-based groups
+        function renderSubjectGroups() {
+            if (!isSubjectTeacher || !subjectTeacherData) return;
+            
+            const groupsContainer = document.getElementById('subjectGroupsContainer');
+            groupsContainer.innerHTML = '';
+
+            // Get chapter data for this subject
+            const subjectChapterData = chapterAveragesData.filter(item => 
+                item.Subject === subjectTeacherData.subject
+            );
+
+            console.log('Subject:', subjectTeacherData.subject);
+            console.log('Chapter data:', subjectChapterData);
+            console.log('Subject teacher data:', subjectTeacherData);
+
+            // Create chapter-based groups based on performance levels
+            const chapterGroups = createChapterBasedGroups(subjectChapterData, subjectTeacherData);
+
+            console.log('Generated groups:', chapterGroups);
+
+            if (chapterGroups.length === 0) {
+                // Fallback: create a general group if no specific groups were created
+                // Use assigned students for fallback group
+                const fallbackStudents = [];
+                if (subjectTeacherData.class_performance && Array.isArray(subjectTeacherData.class_performance)) {
+                    subjectTeacherData.class_performance.forEach(classData => {
+                        if (classData.students && Array.isArray(classData.students)) {
+                            classData.students.forEach(student => {
+                                fallbackStudents.push(student['Student Name']);
+                            });
+                        }
+                    });
+                }
+                
+                // Limit to first 3 students if available
+                const selectedStudents = fallbackStudents.slice(0, 3);
+                
+                const fallbackGroup = {
+                    group_name: `${subjectTeacherData.subject} - General Review`,
+                    focus_chapter: 'All Chapters',
+                    performance_level: 'Mixed',
+                    students: selectedStudents.length > 0 ? selectedStudents : ['No assigned students found']
+                };
+                chapterGroups.push(fallbackGroup);
+            }
+
+            chapterGroups.forEach(group => {
+                const groupCard = document.createElement('div');
+                groupCard.className = 'group-card';
+                
+                const studentTags = group.students.map(student => 
+                    `<span class="student-tag">${student}</span>`
+                ).join('');
+                
+                groupCard.innerHTML = `
+                    <div class="group-title">${group.group_name}</div>
+                    <div class="group-details">
+                        <strong>Focus Chapter:</strong> ${group.focus_chapter}<br>
+                        <strong>Performance Level:</strong> ${group.performance_level}<br>
+                        <strong>Students (${group.students.length}):</strong>
+                    </div>
+                    <div class="student-tags">${studentTags}</div>
+                `;
+                
+                groupsContainer.appendChild(groupCard);
+            });
+        }
+
+        // Function to create chapter-based groups
+        function createChapterBasedGroups(subjectChapterData, subjectTeacherData) {
+            const groups = [];
+            
+            // Get all assigned students from the subject teacher's classes
+            const allAssignedStudents = [];
+            if (subjectTeacherData.class_performance && Array.isArray(subjectTeacherData.class_performance)) {
+                subjectTeacherData.class_performance.forEach(classData => {
+                    if (classData.students && Array.isArray(classData.students)) {
+                        classData.students.forEach(student => {
+                            allAssignedStudents.push({
+                                name: student['Student Name'],
+                                grade: student['Overall Proficiency'] / 20
+                            });
+                        });
+                    }
+                });
+            }
+            
+            console.log('All assigned students:', allAssignedStudents);
+            
+            // Group students by their performance in different chapters
+            subjectChapterData.forEach(chapter => {
+                const chapterName = chapter.Chapter;
+                const avgPerformance = chapter['Q4 %'] / 20;
+                
+                // Determine performance level for this chapter
+                let performanceLevel;
+                if (avgPerformance >= 4.0) {
+                    performanceLevel = 'Excellent';
+                } else if (avgPerformance >= 3.5) {
+                    performanceLevel = 'Good';
+                } else if (avgPerformance >= 3.0) {
+                    performanceLevel = 'Satisfactory';
+                } else if (avgPerformance >= 2.5) {
+                    performanceLevel = 'Needs Improvement';
+                } else {
+                    performanceLevel = 'At Risk';
+                }
+                
+                // Get relevant students from assigned students only
+                const relevantStudents = [];
+                
+                if (allAssignedStudents.length > 0) {
+                    // For at-risk chapters, find students who are also struggling
+                    if (avgPerformance < 3.0) {
+                        relevantStudents.push(...allAssignedStudents
+                            .filter(student => student.grade < 3.0)
+                            .map(student => student.name));
+                    }
+                    // For excellent chapters, find students who are also excelling
+                    else if (avgPerformance >= 4.0) {
+                        relevantStudents.push(...allAssignedStudents
+                            .filter(student => student.grade >= 4.0)
+                            .map(student => student.name));
+                    }
+                    // For other chapters, find students with similar performance levels
+                    else {
+                        const targetMin = avgPerformance - 0.5;
+                        const targetMax = avgPerformance + 0.5;
+                        relevantStudents.push(...allAssignedStudents
+                            .filter(student => student.grade >= targetMin && student.grade <= targetMax)
+                            .map(student => student.name));
+                    }
+                    
+                    // If no specific matches, use all assigned students for that chapter
+                    if (relevantStudents.length === 0) {
+                        relevantStudents.push(...allAssignedStudents.slice(0, 3).map(student => student.name));
+                    }
+                }
+                
+                // Only create groups if there are relevant students
+                if (relevantStudents.length > 0) {
+                    groups.push({
+                        group_name: `Chapter ${chapterName} - ${performanceLevel}`,
+                        focus_chapter: chapterName,
+                        performance_level: performanceLevel,
+                        students: [...new Set(relevantStudents)] // Remove duplicates
+                    });
+                }
+            });
+            
+            // Sort groups by performance level and limit to top 3 most relevant
+            return groups
+                .sort((a, b) => {
+                    const performanceOrder = { 'At Risk': 0, 'Needs Improvement': 1, 'Satisfactory': 2, 'Good': 3, 'Excellent': 4 };
+                    return performanceOrder[a.performance_level] - performanceOrder[b.performance_level];
+                })
+                .slice(0, 3);
+        }
+
+        function renderClassPerformanceCards() {
+            const container = document.getElementById('classPerformanceContainer');
+            container.innerHTML = '';
+            
+            subjectTeacherData.class_performance.forEach(classData => {
+                const card = document.createElement('div');
+                card.className = 'class-performance-card';
+                
+                const studentsGrid = classData.students.map(student => {
+                    const score = student['Overall Proficiency'];
+                    const performanceLevel = getPerformanceLevelFromScore(score);
+                    return `
+                        <div class="student-performance-card ${performanceLevel.toLowerCase().replace(' ', '-')}" onclick="showStudentDetails('${student['Student Name']}', ${score.toFixed(2)}, ${classData.class})">
+                            <div class="student-name">${student['Student Name']}</div>
+                            <div class="student-score">${score.toFixed(2)}</div>
+                        </div>
+                    `;
+                }).join('');
+                
+                card.innerHTML = `
+                    <div class="class-card-header">
+                        <h3 class="class-title">Class ${classData.class}</h3>
+                        <div class="class-stats">
+                            <div class="class-stat">
+                                <div class="stat-label">Average</div>
+                                <div class="stat-value">${(classData.avg_proficiency / 20).toFixed(2)}</div>
+                            </div>
+                            <div class="class-stat">
+                                <div class="stat-label">Students</div>
+                                <div class="stat-value">${classData.student_count}</div>
+                            </div>
+                            <div class="class-stat">
+                                <div class="stat-label">Students needing additional support</div>
+                                <div class="stat-value">${classData.at_risk_count}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="class-student-grid">
+                        ${studentsGrid}
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        // Function to handle student card clicks
+        function showStudentDetails(studentName, score, className) {
+            // Create a simple alert for now - this can be enhanced with a modal or detailed view
+            const performanceLevel = getPerformanceLevelFromScore(score);
+            const message = `Student: ${studentName}\nClass: ${className}\nScore: ${score}\nPerformance: ${performanceLevel}`;
+            
+            // You can replace this with a more sophisticated modal or detailed view
+            alert(message);
+        }
+
+        // Helper function to determine performance level
+        function getPerformanceLevelFromScore(score) {
+            if (score >= 4.0) return 'Excellent';
+            if (score >= 3.5) return 'Good';
+            if (score >= 3.0) return 'Satisfactory';
+            if (score >= 2.5) return 'Needs Improvement';
+            return 'At Risk';
+        }
+
+        // Initialize all components
+        document.addEventListener('DOMContentLoaded', function() {
+            // Setup teacher role tabs first
+            setupTeacherRoleTabs();
+            
+            // Render teacher role specific sections
+            renderClassTeacherSection();
+            renderSubjectTeacherSection();
+            
+            // Initialize filters for Student × Topics Risk Grid
+            populateStudentTopicsFilterDropdowns();
+            setupStudentTopicsFilters();
+            
+            // Render common components for the active tab
+            setTimeout(() => {
+                // Check which tab is active and render appropriate content
+                const activePane = document.querySelector('.tab-pane.active');
+                if (activePane && activePane.id === 'classTeacherPane') {
+                    renderRiskGrid();
+                    
+                    // Setup filters for Student × Topics Risk Grid
+                    populateStudentTopicsFilterDropdowns();
+                    setupStudentTopicsFilters();
+                    if (isClassTeacher && classTeacherData) {
+                        renderClassSubjectChart();
+                    }
+                } else if (activePane && activePane.id === 'subjectTeacherPane') {
+                    if (isSubjectTeacher && subjectTeacherData) {
+                        renderSubjectChapterAveragesChart();
+                    }
+                }
+            }, 200);
+
+            // Setup filter event listeners for subject risk analysis
+            setupSubjectRiskFilters();
+        });
+
+        // Setup filter event listeners for subject risk analysis
+        function setupSubjectRiskFilters() {
+            // Add event listeners to filter dropdowns
+            const classFilter = document.getElementById('classFilter');
+            const studentFilter = document.getElementById('studentFilter');
+            const topicFilter = document.getElementById('topicFilter');
+            const supportLevelFilter = document.getElementById('supportLevelFilter');
+            const clearFiltersBtn = document.getElementById('clearFilters');
+
+            if (classFilter) {
+                classFilter.addEventListener('change', applySubjectRiskFilters);
+            }
+            if (studentFilter) {
+                studentFilter.addEventListener('change', applySubjectRiskFilters);
+            }
+            if (topicFilter) {
+                topicFilter.addEventListener('change', applySubjectRiskFilters);
+            }
+            if (supportLevelFilter) {
+                supportLevelFilter.addEventListener('change', applySubjectRiskFilters);
+            }
+            if (clearFiltersBtn) {
+                clearFiltersBtn.addEventListener('click', clearSubjectRiskFilters);
+            }
+        }
+
+        // Populate filter dropdowns for Student × Topics Risk Grid
+        function populateStudentTopicsFilterDropdowns() {
+            if (!isClassTeacher || !classTeacherData) {
+                return;
+            }
+            
+            // Get list of all students from the class
+            const classStudentNames = classTeacherData.student_overview.map(s => s['Student Name']);
+            
+            // Get all risk data for class students
+            const classRiskData = studentTopicRiskData.filter(item => 
+                classStudentNames.includes(item['Student Name'])
+            );
+            
+            // Populate student filter
+            const studentFilter = document.getElementById('studentTopicsStudentFilter');
+            const uniqueStudents = [...new Set(classRiskData.map(item => item['Student Name']))].sort();
+            
+            // Clear existing options except "All Students"
+            studentFilter.innerHTML = '<option value="">All Students</option>';
+            uniqueStudents.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student;
+                option.textContent = student;
+                studentFilter.appendChild(option);
+            });
+
+
+            // Populate topic filter
+            const topicFilter = document.getElementById('studentTopicsTopicFilter');
+            const uniqueTopics = [...new Set(classRiskData.map(item => item.Topic))].sort();
+            
+            // Clear existing options except "All Topics"
+            topicFilter.innerHTML = '<option value="">All Topics</option>';
+            uniqueTopics.forEach(topic => {
+                const option = document.createElement('option');
+                option.value = topic;
+                option.textContent = topic;
+                topicFilter.appendChild(option);
+            });
+        }
+
+        // Apply filters to Student × Topics Risk Grid
+        function applyStudentTopicsFilters() {
+            const studentFilter = document.getElementById('studentTopicsStudentFilter').value;
+            const topicFilter = document.getElementById('studentTopicsTopicFilter').value;
+            const supportLevelFilter = document.getElementById('studentTopicsRiskLevelFilter').value;
+
+            if (!isClassTeacher || !classTeacherData) {
+                return;
+            }
+
+            // Get list of all students from the class
+            const classStudentNames = classTeacherData.student_overview.map(s => s['Student Name']);
+            
+            // Get all risk data for class students
+            const classRiskData = studentTopicRiskData.filter(item => 
+                classStudentNames.includes(item['Student Name'])
+            );
+
+            // Group by Subject and Topic to avoid duplicates (same as in renderRiskGrid)
+            const topicSupport = {};
+            classRiskData.forEach(item => {
+                const key = `${item['Student Name']}-${item.Subject}-${item.Topic}`;
+                if (!topicSupport[key] || item['Risk Duration (weeks)'] > topicSupport[key]['Risk Duration (weeks)']) {
+                    topicSupport[key] = item;
+                }
+            });
+            
+            const baseData = Object.values(topicSupport);
+
+            // Then apply additional filters
+            const filteredData = baseData.filter(item => {
+                const studentMatch = !studentFilter || item['Student Name'] === studentFilter;
+                const topicMatch = !topicFilter || item.Topic === topicFilter;
+                
+                // Map new filter values to support level data for matching
+                let supportLevelMatch = true;
+                if (supportLevelFilter) {
+                    const originalSupportLevel = item['Support Level'];
+                    if (supportLevelFilter === 'Need Support') {
+                        supportLevelMatch = originalSupportLevel === 'Need Support';
+                    } else if (supportLevelFilter === 'Needs Practice') {
+                        supportLevelMatch = originalSupportLevel === 'Needs Practice';
+                    } else {
+                        supportLevelMatch = originalSupportLevel === supportLevelFilter;
+                    }
+                }
+                
+                return studentMatch && topicMatch && supportLevelMatch;
+            });
+
+            renderFilteredStudentTopicsGrid(filteredData);
+        }
+
+        // Render filtered Student × Topics Risk Grid
+        function renderFilteredStudentTopicsGrid(filteredData) {
+            const riskGridBody = document.getElementById('riskGridBody');
+            riskGridBody.innerHTML = '';
+
+            if (filteredData.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="4" style="text-align: center; padding: 20px; color: rgba(0,0,0,0.6);">No data matches the selected filters</td>';
+                riskGridBody.appendChild(row);
+                return;
+            }
+
+            filteredData.forEach(item => {
+                const row = document.createElement('tr');
+                
+                const originalSupportLevel = item['Support Level'];
+                // Map support levels to display format
+                let supportLevel, supportBadgeClass;
+                if (originalSupportLevel === 'Need Support') {
+                    supportLevel = 'Need Support';
+                    supportBadgeClass = 'needsupport';
+                } else if (originalSupportLevel === 'Needs Practice') {
+                    supportLevel = 'Needs Practice';
+                    supportBadgeClass = 'needspractice';
+                } else if (originalSupportLevel === 'Needs Practice') {
+                    supportLevel = 'Needs Practice';
+                    supportBadgeClass = 'needspractice';
+                } else {
+                    supportLevel = originalSupportLevel;
+                    supportBadgeClass = originalSupportLevel.toLowerCase().replace(' ', '');
+                }
+                
+                row.innerHTML = `
+                    <td><strong>${item['Student Name']}</strong></td>
+                    <td>${item.Subject}</td>
+                    <td>${item.Topic}</td>
+                    <td><span class="risk-badge ${supportBadgeClass}">${supportLevel}</span></td>
+                `;
+                
+                riskGridBody.appendChild(row);
+            });
+        }
+
+        // Setup filter event listeners for Student × Topics Risk Grid
+        function setupStudentTopicsFilters() {
+            // Add event listeners to filter dropdowns
+            const studentFilter = document.getElementById('studentTopicsStudentFilter');
+            const topicFilter = document.getElementById('studentTopicsTopicFilter');
+            const supportLevelFilter = document.getElementById('studentTopicsRiskLevelFilter');
+            const clearFiltersBtn = document.getElementById('clearStudentTopicsFilters');
+
+            if (studentFilter) {
+                studentFilter.addEventListener('change', applyStudentTopicsFilters);
+            }
+            if (topicFilter) {
+                topicFilter.addEventListener('change', applyStudentTopicsFilters);
+            }
+            if (supportLevelFilter) {
+                supportLevelFilter.addEventListener('change', applyStudentTopicsFilters);
+            }
+            if (clearFiltersBtn) {
+                clearFiltersBtn.addEventListener('click', clearStudentTopicsFilters);
+            }
+        }
+
+        // Clear all filters for Student × Topics Risk Grid
+        function clearStudentTopicsFilters() {
+            document.getElementById('studentTopicsStudentFilter').value = '';
+            document.getElementById('studentTopicsTopicFilter').value = '';
+            document.getElementById('studentTopicsRiskLevelFilter').value = '';
+            applyStudentTopicsFilters();
+        }
+
+        // Clear all filters
+        function clearSubjectRiskFilters() {
+            document.getElementById('classFilter').value = '';
+            document.getElementById('studentFilter').value = '';
+            document.getElementById('topicFilter').value = '';
+            document.getElementById('supportLevelFilter').value = '';
+            applySubjectRiskFilters();
+        }
+    </script>
+</body>
+</html>
